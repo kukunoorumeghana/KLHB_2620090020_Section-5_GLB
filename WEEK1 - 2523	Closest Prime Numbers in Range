@@ -1,0 +1,45 @@
+class Solution {
+    public int[] closestPrimes(int left, int right) {
+        
+        boolean[] isPrime = new boolean[right + 1];
+        Arrays.fill(isPrime, true);
+        if (right >= 0) isPrime[0] = false;
+        if (right >= 1) isPrime[1] = false;
+
+       
+        for (int p = 2; (long) p * p <= right; p++) {
+            if (isPrime[p]) {
+                for (long multiple = (long) p * p; multiple <= right; multiple += p) {
+                    isPrime[(int) multiple] = false;
+                }
+            }
+        }
+
+        int prevPrime = -1;
+        int minGap = Integer.MAX_VALUE;
+        int[] ans = new int[]{-1, -1};
+
+        
+        for (int num = left; num <= right; num++) {
+            if (isPrime[num]) {
+                if (prevPrime != -1) {
+                    int gap = num - prevPrime;
+                    if (gap < minGap) {
+                        minGap = gap;
+                        ans[0] = prevPrime;
+                        ans[1] = num;
+
+                    
+                        if (minGap == 2 && prevPrime > 2) {
+                            break;
+                        }
+                    }
+                }
+                prevPrime = num;
+            }
+        }
+
+        return ans;
+        
+    }
+}
