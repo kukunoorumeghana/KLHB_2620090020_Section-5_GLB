@@ -1,0 +1,67 @@
+class Solution {
+    public String countOfAtoms(String formula) {
+        Map<String, Integer> cnt = dfs(formula);
+        String[] atoms = new String[cnt.size()];
+        String res = "";
+        int i=0;
+        for(String key:cnt.keySet()){
+            atoms[i++] = key;
+        }
+        Arrays.sort(atoms);
+        for(String atom:atoms){
+            res += atom+ (cnt.get(atom)==1? "":(cnt.get(atom)+""));
+        }
+        return res;
+    }
+    
+    public Map<String, Integer> dfs(String formula){
+        int i=0, num=0;
+        String element="";
+        Map<String, Integer> map = new HashMap();
+        while(i<=formula.length()){
+            char ch = i==formula.length()? 'A': formula.charAt(i);
+            i++;
+            if(ch<='z'&&ch>='a'){
+                element += ch;
+            }
+            if(ch<='Z' && ch>='A'){
+                if(!element.equals("")){
+                    map.put(element, map.getOrDefault(element, 0)+(num==0? 1:num));
+                }
+                element = ch+"";
+                num = 0;
+            }
+            if(ch<='9'&&ch>='0'){
+                num  = num*10+(ch-'0');
+            }
+            if(ch=='('){
+                if(!element.equals("")){
+                    map.put(element, map.getOrDefault(element, 0)+(num==0? 1:num));
+                    element = "";
+                }
+                num = 0;
+                int left = 1, end=i;
+                while(left!=0){
+                    if(formula.charAt(end)=='(') left ++;
+                    if(formula.charAt(end)==')') left --;
+                    end ++;
+                }
+                int subEnd = end-1;
+                while(end<formula.length() && formula.charAt(end)>='0'&& formula.charAt(end)<='9'){
+                    num = num*10+ (formula.charAt(end)-'0');
+                    end ++;
+                }
+                num = (num==0? 1:num);
+                Map<String, Integer> sub = dfs(formula.substring(i, subEnd));
+                
+                for(String key:sub.keySet()){
+                    map.put(key, map.getOrDefault(key, 0)+(sub.get(key)*num));
+                }
+                num = 0;
+                i = end;
+            }            
+        }
+        return map;  
+    }
+
+}
