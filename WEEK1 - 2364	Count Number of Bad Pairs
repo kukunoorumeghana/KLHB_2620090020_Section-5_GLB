@@ -1,0 +1,23 @@
+class Solution {
+    public long countBadPairs(int[] nums) {
+    
+        long n = nums.length;
+        long totalPairs = n * (n - 1) / 2;
+        long goodPairs = 0;
+
+        Map<Integer, Integer> freq = new HashMap<>();
+
+        for (int j = 0; j < n; j++) {
+            int diff = nums[j] - j;
+            int count = freq.getOrDefault(diff, 0);
+
+            // Each previous index i with nums[i] - i == nums[j] - j forms a good pair (i, j)
+            goodPairs += count;
+            freq.put(diff, count + 1);
+        }
+
+        return totalPairs - goodPairs;
+
+        
+    }
+}
