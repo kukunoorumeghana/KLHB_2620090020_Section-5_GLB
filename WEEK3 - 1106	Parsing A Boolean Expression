@@ -1,0 +1,42 @@
+class Solution {
+    private int idx = 0;
+        public boolean parseBoolExpr(String expression) {
+
+
+        return parse(expression);
+    }
+
+    private boolean parse(String expr) {
+        char ch = expr.charAt(idx++);
+
+        if (ch == 't') return true;
+        if (ch == 'f') return false;
+
+        if (ch == '!') {
+            idx++; 
+            boolean res = !parse(expr);
+            idx++;
+            return res;
+        }
+
+        boolean isAnd = (ch == '&');
+        boolean res = isAnd; 
+        idx++;
+
+        while (expr.charAt(idx) != ')') {
+            boolean sub = parse(expr);
+            if (isAnd) {
+                res &= sub;
+            } else {
+                res |= sub;
+            }
+            if (expr.charAt(idx) == ',') {
+                idx++; // skip ','
+            }
+        }
+
+        idx++; 
+        return res;  
+        
+    }
+}
